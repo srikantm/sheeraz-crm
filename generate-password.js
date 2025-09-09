@@ -20,5 +20,3 @@ bcrypt.hash(password, saltRounds, (err, hash) => {
     console.log('Password:', password);
     console.log('Hashed:', hash);
 });
-
-

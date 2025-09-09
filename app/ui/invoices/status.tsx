@@ -1,3 +1,4 @@
+import { updateInvoiceStatus } from '@/app/lib/actions';
 import { BanknotesIcon, CheckIcon, ClockIcon, XCircleIcon } from '@heroicons/react/24/outline';
 import clsx from 'clsx';
 
@@ -5,7 +6,7 @@ export default function InvoiceStatus({ status }: { status: string }) {
   return (
     <span
       className={clsx(
-        'inline-flex items-center rounded-full px-2 py-1 text-xs',
+        'inline-flex items-center rounded-md px-2 py-1 text-xs',
         {
           'bg-blue-100 text-blue-500': status === 'pending',
           'bg-green-500 text-white': status === 'paid',
@@ -43,3 +44,4 @@ export default function InvoiceStatus({ status }: { status: string }) {
     </span>
   );
 }
+

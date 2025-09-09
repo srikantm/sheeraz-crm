@@ -1,6 +1,7 @@
 import { fetchCustomers } from "@/app/lib/data";
 import { CreatePackageFormData, DepartureCityDateData } from "@/app/lib/definitions";
-import { GlobeAltIcon } from "@heroicons/react/24/outline";
+import { GlobeAltIcon, PlusIcon, TrashIcon } from "@heroicons/react/24/outline";
+import { Button } from "antd";
 import Grid from "antd/es/card/Grid";
 import { Dayjs } from "dayjs";
 import { useEffect, useState } from "react";
@@ -18,7 +19,7 @@ export default function AddPackageInfo({ handleChange, values, departureCityDate
 
     const [cityData, setCityData] = useState([]);
     useEffect(() => {
-        const domain = 'http://212.38.94.139:8080';
+        const domain =  process.env.NEXT_PUBLIC_API_URL;
         const url = `${domain}/v1/fetch/cities`;
 
         const postData = {
@@ -299,9 +300,23 @@ export default function AddPackageInfo({ handleChange, values, departureCityDate
                             </div>
                             
                         </div>
+                        {departureCityDateData.map((data, i) => {
+                            return (
+                                <div className="flex flex-grow" key={i}>
+                                    {/* <DepartureCityDateComponent index={i} handleChange={handleChange} cityData={cityData} departureCity={data.cityId} departureDate={data.departureDate} /> */}
+                                    {departureCityDateData.length === i + 1 ?
+                                        <Button onClick={() => updateCityDateComponent(i, "add")} className="pt-4"><PlusIcon /></Button>
+                                        :
+                                        <Button onClick={() => updateCityDateComponent(i, "delete")} className="pt-4"><TrashIcon /></Button>
+                                    }
+                                </div>
+                            );
+                        })}
                     </div>
-                    
+
             </div>
 
     );
 }
+
+

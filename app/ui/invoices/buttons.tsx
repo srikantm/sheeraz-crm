@@ -1,6 +1,8 @@
+'use client'
+
 import { ArrowDownTrayIcon, BanknotesIcon, DocumentPlusIcon, EyeDropperIcon, EyeIcon, PencilIcon, PlusIcon, TrashIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
-import { deleteInvoice } from '@/app/lib/actions';
+import { deleteInvoice, updateInvoiceStatus } from '@/app/lib/actions';
 
 
 
@@ -21,7 +23,7 @@ export function DownloadInvoice({ id }: { id: string }) {
   return (
     <Link
       href={`/dashboard/invoices/${id}/view`}
-      className="rounded-md border p-2 hover:bg-gray-100"
+      className="rounded-md border p-1 hover:bg-gray-100"
     >
       <EyeIcon className="w-5" />
     </Link>
@@ -44,9 +46,9 @@ export function UpdateInvoice({ id }: { id: string }) {
   return (
     <Link
       href={`/dashboard/invoices/${id}/edit`}
-      className="rounded-md border p-2 hover:bg-gray-100"
+      className="rounded-md border p-1 hover:bg-gray-100"
     >
-      <PencilIcon className="w-5" />
+      <PencilIcon className="w-4 h-4" />
     </Link>
   );
 }
@@ -56,11 +58,37 @@ export function DeleteInvoice({ id }: { id: string }) {
   return (
     <>
       <form action={deleteInvoiceWithId}>
-        <button className="rounded-md border p-2 hover:bg-gray-100">
+        <button className="rounded-md border p-1 hover:bg-gray-100">
           <span className="sr-only">Delete</span>
           <TrashIcon className="w-5" />
         </button>
       </form>
     </>
+  );
+}
+
+const handleSelectChange = (invoiceId: string, status: string) => {
+  const confirmed = window.confirm("Are you sure you want to change the status?");
+  if (confirmed) {
+    updateInvoiceStatus(invoiceId, status);
+  }
+}
+
+export function ChangeStatus({invoiceId, status}:{invoiceId: string, status:string}) {
+  return (
+
+    <select
+      value={status}
+      onChange={(e) => handleSelectChange(invoiceId, e.target.value)}
+      className='peer flex w-30% cursor-pointer rounded-md border border-gray-200 py-1 pl-10 text-sm outline-1 placeholder:text-gray-500'
+    >
+      <option value="" disabled>
+        Change Status
+      </option>
+      <option value="pending" disabled>Pending</option>
+      <option value="partially paid" disabled>Partially Paid</option>
+      <option value="paid" disabled>Paid</option>
+      {status === 'pending' ? <option value="cancelled">Cancelled</option> : <option value="cancelled" disabled>Cancelled</option>}
+    </select>
   );
 }

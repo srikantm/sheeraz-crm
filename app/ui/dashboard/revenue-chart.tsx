@@ -1,6 +1,6 @@
 import { generateYAxis } from '@/app/lib/utils';
 import { CalendarIcon } from '@heroicons/react/24/outline';
-import { lusitana } from '@/app/ui/fonts';
+import { font } from '@/app/ui/fonts';
 import { Revenue } from '@/app/lib/definitions';
 import { fetchRevenue } from '@/app/lib/data';
 
@@ -25,7 +25,7 @@ export default async function RevenueChart() {
 
   return (
     <div className="w-full md:col-span-4">
-      <h2 className={`${lusitana.className} mb-4 text-xl text-blue-500 md:text-xl`}>
+      <h2 className={`${font.className} mb-4 text-md text-blue-600 md:text-md`}>
         Recent Revenue
       </h2>
       {/* NOTE: Uncomment this code in Chapter 7 */}

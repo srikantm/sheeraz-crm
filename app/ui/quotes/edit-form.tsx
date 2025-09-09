@@ -9,10 +9,11 @@ import {
 } from '@heroicons/react/24/outline';
 import Link from 'next/link';
 import { Button } from '@/app/ui/button';
-import { updateInvoice, updateQuoteForm } from '@/app/lib/actions';
+import { updateQuoteForm } from '@/app/lib/actions';
 import { useEffect, useState } from 'react';
 import dayjs, { Dayjs } from 'dayjs';
 import { Col, DatePicker, Divider, InputNumber, Row, Button as Btn } from 'antd';
+import { font } from '../fonts';
 
 export default function EditQuoteForm({ quote, customers, currencies, taxes, packages, quoteItemList, leads }:
   { quote: EQF, customers: CustomerField[], currencies: CurriencyField[], taxes: TaxField[], packages: PackageField[], quoteItemList: QuoteItemForm[], leads: LeadForm[] }) {
@@ -23,9 +24,9 @@ export default function EditQuoteForm({ quote, customers, currencies, taxes, pac
     let list = [...invoiceItems];
     quoteItemList.map((item, i) => {
       let obj: InvoiceItem = {
-        id:item.id,
+        id: item.id,
         productId: item.product_id,
-        productName:"",
+        productName: "",
         itemName: "",
         description: item.description,
         quantity: item.quantity,
@@ -38,12 +39,12 @@ export default function EditQuoteForm({ quote, customers, currencies, taxes, pac
   }, []);
 
   const addInvoiceItem = () => {
-    setInvoiceItems([...invoiceItems, {id:"", productId: '',productName:"", itemName: '', description: '', quantity: 0, itemPrice: 0, itemTotalAmount: 0 }]);
+    setInvoiceItems([...invoiceItems, { id: "", productId: '', productName: "", itemName: '', description: '', quantity: 0, itemPrice: 0, itemTotalAmount: 0 }]);
   }
 
 
   const [formData, setFormData] = useState<CreateQuoteForm>({
-    quoteId:quote.quote_id,
+    quoteId: quote.quote_id,
     customerId: quote.customer_id,
     leadId: quote.lead_id,
     quoteNumber: quote.quote_number,
@@ -138,7 +139,11 @@ export default function EditQuoteForm({ quote, customers, currencies, taxes, pac
   }
 
   const handleDateChange = (date: Dayjs, name: string) => {
-    const formatedDated = date.format('DD-MM-YYYY');
+    let formatedDated = '';
+      if(date != null){
+        formatedDated = date.format('YYYY-MM-DD');
+      }
+     
     if (name === 'invoiceDate') {
       setFormData((prevData) => ({ ...prevData, quoteDate: formatedDated }));
       return;
@@ -176,7 +181,7 @@ export default function EditQuoteForm({ quote, customers, currencies, taxes, pac
   const handleInputNumberChange = (value: number | null, index: number, name: string) => {
     if (name === 'itemQuantity') {
       const list = [...invoiceItems];
-      list[index].quantity = value;
+      list[index].quantity = Number(value);
       list[index].itemTotalAmount = (list[index].itemPrice! * value!)
       setInvoiceItems(list);
       return;
@@ -233,6 +238,7 @@ export default function EditQuoteForm({ quote, customers, currencies, taxes, pac
               </select>
               <UserCircleIcon className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500" />
             </div>
+            {formData.leadId === '' && <label htmlFor="error" className={`${font.className} mb-2 block text-xs text-red-500`}>Please Select Lead</label>}
           </div>
 
           {/* Customer Name */}
@@ -257,6 +263,7 @@ export default function EditQuoteForm({ quote, customers, currencies, taxes, pac
               </select>
               <UserCircleIcon className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500" />
             </div>
+
           </div>
 
           {/* Invoice Number */}
@@ -299,6 +306,7 @@ export default function EditQuoteForm({ quote, customers, currencies, taxes, pac
               </select>
               <CurrencyRupeeIcon className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500" />
             </div>
+            {formData.currencyId === '' && <label htmlFor="error" className={`${font.className} mb-2 block text-xs text-red-500`}>Please Select Currency</label>}
           </div>
 
           {/* Invoice Status */}
@@ -323,9 +331,8 @@ export default function EditQuoteForm({ quote, customers, currencies, taxes, pac
                 <option key="6" value="invoiced">Invoiced</option>
               </select>
             </div>
+            {formData.quoteStatus === '' && <label htmlFor="error" className={`${font.className} mb-2 block text-xs text-red-500`}>Please select Quote Status </label>}
           </div>
-
-
         </div>
 
         <div className="flex flex-wrap">
@@ -337,19 +344,22 @@ export default function EditQuoteForm({ quote, customers, currencies, taxes, pac
               Date
             </label>
             <div className="relative">
-              <DatePicker style={{ width: '100%' }} format={'DD-MM-YYYY'}
-                value={dayjs(formData.quoteDate, 'DD-MM-YYYY', 'es')}
+              <DatePicker style={{ width: '100%' }} format={'YYYY-MM-DD'}
+                value={formData.quoteDate !== '' ? dayjs(formData.quoteDate, 'YYYY-MM-DD', 'en') : null}
                 onChange={(e) => handleDateChange(e, 'invoiceDate')} />
             </div>
+            {formData.quoteDate === '' && <label htmlFor="error" className={`${font.className} mb-2 block text-xs text-red-500`}>Please select Quote Date </label>}
           </div>
           <div className="p-3 mb-4 basis-1/4">
             <label htmlFor="invoiceExpiryDate" className="mb-2 block text-sm font-medium">
               Expiry Date
             </label>
-
-            <DatePicker style={{ width: '100%' }} format={'DD-MM-YYYY'}
-              value={dayjs(formData.quoteExpiryDate, 'DD-MM-YYYY', 'es')}
-              onChange={(e) => handleDateChange(e, 'invoiceExpiryDate')} />
+            <div className="relative">
+              <DatePicker style={{ width: '100%' }} format={'YYYY-MM-DD'}
+                value={formData.quoteExpiryDate !== '' ? dayjs(formData.quoteExpiryDate, 'YYYY-MM-DD', 'en') : null}
+                onChange={(e) => handleDateChange(e, 'invoiceExpiryDate')} />
+            </div>
+            {formData.quoteExpiryDate === '' && <label htmlFor="error" className={`${font.className} mb-2 block text-xs text-red-500`}>Please select Expiry Date </label>}
 
           </div>
           <div className="p-3 mb-4 basis-1/2">
@@ -422,6 +432,7 @@ export default function EditQuoteForm({ quote, customers, currencies, taxes, pac
                         ))}
                       </select>
                     </div>
+                    {invoiceItems[i].productId === '' && <label htmlFor="error" className={`${font.className} mb-2 block text-xs text-red-500`}>Please select Product</label>}
                   </div>
                 </Col>
                 <Col className="gutter-row" span={7}>
@@ -437,6 +448,7 @@ export default function EditQuoteForm({ quote, customers, currencies, taxes, pac
                         value={invoiceItems[i].description}
                       />
                     </div>
+                    {invoiceItems[i].description === '' && <label htmlFor="error" className={`${font.className} mb-2 block text-xs text-red-500`}>Please select Description</label>}
                   </div>
                 </Col>
                 <Col className="gutter-row" span={3}>
@@ -450,6 +462,7 @@ export default function EditQuoteForm({ quote, customers, currencies, taxes, pac
                         value={invoiceItems[i].quantity}
                       />
                     </div>
+                    {invoiceItems[i].quantity === null || invoiceItems[i].quantity === 0 && <label htmlFor="error" className={`${font.className} mb-2 block text-xs text-red-500`}>Quantity *</label>}
                   </div>
                 </Col>
                 <Col className="gutter-row" span={4}>
@@ -463,6 +476,7 @@ export default function EditQuoteForm({ quote, customers, currencies, taxes, pac
                         value={invoiceItems[i].itemPrice}
                       />
                     </div>
+                    {invoiceItems[i].itemPrice === null || invoiceItems[i].itemPrice === 0 && <label htmlFor="error" className={`${font.className} mb-2 block text-xs text-red-500`}>Price *</label>}
                   </div>
                 </Col>
                 <Col className="gutter-row" span={4}>
@@ -559,6 +573,7 @@ export default function EditQuoteForm({ quote, customers, currencies, taxes, pac
                   <option key={tax.id} value={tax.id}>{tax.name + " - " + tax.value + "%"}</option>
                 ))}
               </select>
+              {formData.quoteTaxId === '' && <label htmlFor="error" className={`${font.className} mb-2 block text-xs text-red-500`}>Please Select Tax</label>}
             </Col>
             <Col className="gutter-row" span={4}>
               <div className="relative">

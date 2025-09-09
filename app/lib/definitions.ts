@@ -10,6 +10,8 @@ export type User = {
   name: string;
   email: string;
   password: string;
+  company_id:number;
+  branch_id:number;
 };
 
 export type Customer = {
@@ -65,6 +67,28 @@ export type CrmInvoicesTable = {
   invoice_date: string;
   invoice_status: string;
 };
+
+export type CompanyTable = {
+  id : number;
+  name : string;
+  org_code : string;
+}
+
+export type BranchTable = {
+  id : number;
+  name : string;
+  address : string;
+  company_id:number;
+}
+
+export type UserEntity = {
+  id: number;
+  name: string;
+  email: string;
+  contact_number:string;
+  branch_id:number;
+  company_id: number;
+}
 
 export type CreatePackageFormData = {
   packageName:string;
@@ -356,6 +380,14 @@ export type InvoiceItem = {
   itemTotalAmount:number|null;
 }
 
+export type PDFInvoiceItem = {
+  productName:string;
+  description:string;
+  quantity:number|null;
+  itemPrice:number|null;
+  itemTotalAmount:number|null;
+}
+
 export type InvoiceItemForm = {
   id:string;
   invoice_id:string;
@@ -376,5 +408,11 @@ export type QuoteItemForm = {
   quantity:number|null;
   price:number|null;
   total_amount:number|null;
+}
+
+export type SidebarData = {
+  id:number;
+  name:string;
+  href:string;
 }
 

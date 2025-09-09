@@ -1,6 +1,8 @@
-import { UpdateInvoice, DeleteInvoice, DownloadInvoice, RecordPayment } from '@/app/ui/invoices/buttons';
+import { UpdateInvoice, DeleteInvoice, DownloadInvoice, RecordPayment, ChangeStatus } from '@/app/ui/invoices/buttons';
 import InvoiceStatus from '@/app/ui/invoices/status';
 import { fetchFilteredInvoices } from '@/app/lib/data';
+import { font } from '../fonts';
+import { updateInvoiceStatus } from '@/app/lib/actions';
 
 export default async function InvoicesTable({
   query,
@@ -12,7 +14,7 @@ export default async function InvoicesTable({
   const invoices = await fetchFilteredInvoices(query, currentPage);
 
   return (
-    <div className="mt-6 flow-root">
+    <div className={`${font.className} mt-2 flow-root`}>
       <div className="inline-block min-w-full align-middle">
         <div className="rounded-lg bg-gray-50 p-2 md:pt-0">
           <div className="md:hidden">
@@ -39,7 +41,7 @@ export default async function InvoicesTable({
                 </div>
                 <div className="flex w-full items-center justify-between pt-4">
                   <div>
-                    <p className="text-xl font-medium">
+                    <p className="text-md font-medium">
                       {invoice.invoice_total_amount}
                     </p>
                     <p>{invoice.invoice_date}</p>
@@ -55,24 +57,24 @@ export default async function InvoicesTable({
           <table className="hidden min-w-full text-gray-900 md:table">
             <thead className="rounded-lg text-left text-sm font-normal">
               <tr>
-                <th scope="col" className="px-4 py-5 font-sm sm:pl-5">
+                <th scope="col" className="px-4 py-3 font-sm sm:pl-5">
                   Invoice Number
                 </th>
-                <th scope="col" className="px-3 py-5 font-sm">
+                <th scope="col" className="px-3 py-3 font-sm">
                   Customer
                 </th>
-                <th scope="col" className="px-3 py-5 font-sm">
+                <th scope="col" className="px-3 py-3 font-sm">
                   Amount
                 </th>
-                <th scope="col" className="px-3 py-5 font-sm">
+                <th scope="col" className="px-3 py-3 font-sm">
                   Date
                 </th>
-                <th scope="col" className="px-3 py-5 font-sm">
+                <th scope="col" className="px-3 py-3 font-sm">
                   Status
                 </th>
-                <th scope="col" className="relative px-3 py-5">
+                <th scope="col" className="relative px-3 py-3">
                   <span className="sr-only">Edit</span>
-      
+
                 </th>
               </tr>
             </thead>
@@ -80,27 +82,30 @@ export default async function InvoicesTable({
               {invoices?.map((invoice) => (
                 <tr
                   key={invoice.id}
-                  className="w-full border-b py-3 text-sm last-of-type:border-none [&:first-child>td:first-child]:rounded-tl-lg [&:first-child>td:last-child]:rounded-tr-lg [&:last-child>td:first-child]:rounded-bl-lg [&:last-child>td:last-child]:rounded-br-lg"
+                  className="w-full border-b py-2 text-sm last-of-type:border-none [&:first-child>td:first-child]:rounded-tl-lg [&:first-child>td:last-child]:rounded-tr-lg [&:last-child>td:first-child]:rounded-bl-lg [&:last-child>td:last-child]:rounded-br-lg"
                 >
-                  <td className="whitespace-nowrap py-3 pl-5 pr-3">
-                      <p>{invoice.invoice_number}</p>
+                  <td className="whitespace-nowrap py-2 pl-5 pr-3">
+                    <p>{invoice.invoice_number}</p>
                   </td>
-                  <td className="whitespace-nowrap px-3 py-3">
+                  <td className="whitespace-nowrap px-3 py-2">
                     {invoice.customer_name}
                   </td>
-                  <td className="whitespace-nowrap px-3 py-3">
-                    {invoice.invoice_total_amount}
+                  <td className="whitespace-nowrap px-3 py-2">
+                    {Number(invoice.invoice_total_amount!).toLocaleString("en-US", { style: "currency", currency: "INR" })}
                   </td>
-                  <td className="whitespace-nowrap px-3 py-3">
+                  <td className="whitespace-nowrap px-3 py-2">
                     {invoice.invoice_date}
                   </td>
-                  <td className="whitespace-nowrap px-3 py-3">
+                  {/* <td className="whitespace-nowrap px-3 py-3">
                     <InvoiceStatus status={invoice.invoice_status} />
+                  </td> */}
+                  <td>
+                    <ChangeStatus invoiceId={invoice.id} status={invoice.invoice_status}/>
                   </td>
-                  <td className="whitespace-nowrap py-3 pl-5 pr-3">
+                  <td className="whitespace-nowrap py-2 pl-5 pr-3">
                     <div className="flex justify-center gap-3">
-                      <RecordPayment id={invoice.id}/>
-                      <DownloadInvoice id={invoice.id}/>
+                      <RecordPayment id={invoice.id} />
+                      <DownloadInvoice id={invoice.id} />
                       <UpdateInvoice id={invoice.id} />
                     </div>
                   </td>

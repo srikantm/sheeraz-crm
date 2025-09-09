@@ -1,5 +1,7 @@
 import { query as executeQuery } from "@/app/lib/mysql";
 import {
+  BranchTable,
+  CompanyTable,
   CrmInvoicesTable,
   CrmProductsTable,
   CrmQuotesTable,
@@ -18,10 +20,13 @@ import {
   PaymentsField,
   PaymentsTable,
   QuoteItemForm,
+  SidebarData,
   TaxField,
+  UserEntity,
 } from './definitions';
 import { formatCurrency } from './utils';
 import { NextResponse } from "next/server";
+import { auth } from "@/auth";
 
 export async function fetchRevenue() {
   try {
@@ -39,13 +44,75 @@ export async function fetchRevenue() {
   }
 }
 
+
+export async function fetchCompany(id: number) {
+
+  try {
+    const data = await executeQuery(`
+      SELECT * from crm_companies where is_active = '1' and id = ${id}`, []);
+    const fetchedData = JSON.stringify(data);
+    const resData: CompanyTable[] = JSON.parse(fetchedData);
+    if (resData.length > 0) {
+      return resData[0];
+    }
+    return null;
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to fetch the companies.');
+  }
+}
+
+
+export async function fetchBranches(userId: number) {
+
+  try {
+    const data = await executeQuery(`
+        SELECT cb.id, cb.name, cb.address, cb.company_id
+          from crm_branches cb
+          join crm_users cu on cu.company_id  = cb.company_id 
+          where cb.is_active = '1' 
+          and cu.is_active = '1' 
+          and cu.id = ${userId};`, []);
+    const fetchedData = JSON.stringify(data);
+    const resData: BranchTable[] = JSON.parse(fetchedData);
+    if (resData.length > 0) {
+      return resData;
+    }
+    return null;
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to fetch the latest invoices.');
+  }
+}
+
+
+export async function fetchUserDetails(userId: number) {
+
+  try {
+    const data = await executeQuery(`
+        SELECT id,name, email, contact_number, branch_id,company_id from crm_users where is_active = '1' and id = ${userId} `, []);
+
+    const fetchedData = JSON.stringify(data);
+    const resData: UserEntity[] = JSON.parse(fetchedData);
+    return resData[0];
+
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to fetch the UserDetails.');
+  }
+}
+
+
+
 export async function fetchLatestInvoices() {
+
   try {
 
     const data = await executeQuery(`
       SELECT invoices.invoice_total_amount, invoices.invoice_number, customers.name, customers.image_url, customers.email, invoices.id
       FROM crm_invoices invoices
       JOIN crm_customers customers ON invoices.customer_id = customers.id
+      where invoices.is_active = '1' and invoices.invoice_status not in ('cancelled')
       ORDER BY invoices.created_at DESC
       LIMIT 5`, []);
     return data;
@@ -55,36 +122,26 @@ export async function fetchLatestInvoices() {
   }
 }
 
-export async function fetchCardData() {
+export async function fetchCardData(branchId: number) {
   try {
-    const cardData = await executeQuery(`SELECT
-     	 (SELECT COUNT(*) FROM crm_invoices where crm_invoices.is_active = '1') as invoice_count,
+    let sql = `SELECT
+     	 (SELECT COUNT(*) FROM crm_invoices where crm_invoices.is_active = '1' ${branchId > 0 ? `and branch_id = ${branchId}` : ''}) as invoice_count,
      	 (SELECT COUNT(*) FROM crm_customers where crm_customers.is_active = '1') as customer_count,
-       (SELECT COUNT(*) FROM crm_leads where crm_leads.is_active = '1') as lead_count,
+       (SELECT COUNT(*) FROM crm_leads where crm_leads.is_active = '1' ${branchId > 0 ? `and branch_id = ${branchId}` : ''}) as lead_count,
          SUM(CASE WHEN invoice_status = 'paid' THEN invoice_total_amount ELSE 0 END) AS "paid",
          SUM(CASE WHEN invoice_status = 'pending' THEN invoice_total_amount ELSE 0 END) AS "pending",
-         (select sum(lead_amount) from crm_leads where is_Active = '1') as total_lead_amount,
-         (select sum(case when lead_status = 'won' then lead_amount else 0 end) from crm_leads where is_Active = '1') as total_lead_won
-         FROM crm_invoices ci where ci.is_active = '1' `, []);
+         (select sum(lead_amount) from crm_leads where is_Active = '1' ${branchId > 0 ? `and branch_id = ${branchId}` : ''} ) as total_lead_amount,
+         (select sum(case when lead_status = 'won' then lead_amount else 0 end) from crm_leads where is_Active = '1' ${branchId > 0 ? `and branch_id = ${branchId}` : ''}) as total_lead_won
+         FROM crm_invoices ci where ci.is_active = '1' `;
+    if (branchId > 0) {
+      sql += ` and ci.branch_id = ${branchId}`;
+    }
+
+    const cardData = await executeQuery(sql, []);
 
     const fetchedData = JSON.stringify(cardData);
     const resData: DashboardCountData[] = JSON.parse(fetchedData);
-    const numberOfInvoices = Number(resData[0].invoice_count);
-    const numberOfCustomers = Number(resData[0].customer_count);
-    const totalPaidInvoices = formatCurrency(resData[0].paid ?? '0');
-    const totalPendingInvoices = formatCurrency(resData[0].pending ?? '0');
-    const totalLeadCount = (resData[0].lead_count ?? '0');
-    const totalLeadAmount = formatCurrency(resData[0].total_lead_amount ?? '0');
-    const totalLeadWon = formatCurrency(resData[0].total_lead_won ?? '0');
-    return {
-      numberOfCustomers,
-      numberOfInvoices,
-      totalPaidInvoices,
-      totalPendingInvoices,
-      totalLeadCount,
-      totalLeadAmount,
-      totalLeadWon
-    };
+    return resData[0];
   } catch (error) {
     console.error('Database Error:', error);
     throw new Error('Failed to fetch card data.');
@@ -107,7 +164,7 @@ export async function fetchFilteredInvoices(
       ci.invoice_date 
       from crm_invoices ci 
       join crm_customers cc on cc.id = ci.customer_id 
-      where true `;
+      where ci.is_active = '1' `;
     if (query !== '') {
       sqlQuery += ` and (ci.invoice_number like ${`'%${query}%'`}
       	   or cc.name like ${`'%${query}%'`}
@@ -148,14 +205,14 @@ export async function fetchFilteredProducts(
           join package_themes pt2 on pt2.id = ptm2.package_theme_id 
           join package_rates pr on pr.package_id = p.id 
           where p.status ='ACTIVE' `;
-          if (query !== '') {
-            sqlQuery += ` and p.id like ${`'%${query}%'`}
+    if (query !== '') {
+      sqlQuery += ` and p.id like ${`'%${query}%'`}
              or p.package_name like ${`'%${query}%'`}
              or pt.package_type like ${`'%${query}%'`}
              or pt2.theme_type like ${`'%${query}%'`}
              or pr.adult_rate like ${`'%${query}%'`} `
-          }
-          sqlQuery += ' GROUP by p.id '
+    }
+    sqlQuery += ' GROUP by p.id '
     sqlQuery += ` order by p.created_at desc 
       LIMIT ${ITEMS_PER_PAGE} OFFSET ${offset}`;
     const invoices = await executeQuery(sqlQuery, [])
@@ -185,7 +242,7 @@ export async function fetchFilteredQuotes(
       ci.quote_date 
       from crm_quotes ci 
       join crm_customers cc on cc.id = ci.customer_id 
-      where true `;
+      where ci.is_active = '1'  `;
     if (query !== '') {
       sqlQuery += ` and (ci.quote_number like ${`'%${query}%'`}
       	   or cc.name like ${`'%${query}%'`}
@@ -196,6 +253,7 @@ export async function fetchFilteredQuotes(
     }
     sqlQuery += ` order by ci.created_at desc 
       LIMIT ${ITEMS_PER_PAGE} OFFSET ${offset}`;
+
     const invoices = await executeQuery(sqlQuery, [])
     const fetchedData = JSON.stringify(invoices);
     const resData: CrmQuotesTable[] = JSON.parse(fetchedData);
@@ -217,7 +275,7 @@ export async function fetchFilteredLeads(
      from 
      crm_leads cl
      join crm_customers cc on cc.id = cl.customer_id 
-     where true `;
+     where cl.is_active = '1' `;
     if (query !== '') {
       sqlQuery += ` and cl.title like ${`'%${query}%'`}
      or cl.source like ${`'%${query}%'`}
@@ -230,7 +288,6 @@ export async function fetchFilteredLeads(
     sqlQuery += `ORDER BY cl.created_at DESC
       LIMIT ${ITEMS_PER_PAGE} OFFSET ${offset}`;
     const invoices = await executeQuery(sqlQuery, []);
-
     const fetchedData = JSON.stringify(invoices);
     const resData: LeadsTable[] = JSON.parse(fetchedData);
     return resData;
@@ -249,7 +306,7 @@ export async function fetchFilteredCustomers(
     let sqlQuery =
       `select id, name, type, email, contact_number  
         from crm_customers cc 
-        where true `;
+        where cc.is_active = '1' `;
     if (query !== '') {
       sqlQuery += ` and 
       cc.name like ${`'%${query}%'`}
@@ -273,15 +330,16 @@ export async function fetchFilteredCustomers(
 export async function fetchInvoicesPages(query: string) {
   try {
     let sqlQuery = `SELECT COUNT(*) as count
-    FROM invoices
-    JOIN customers ON invoices.customer_id = customers.id
-    WHERE true `;
+    FROM crm_invoices invoices
+    JOIN crm_customers c ON invoices.customer_id = c.id
+    WHERE invoices.is_active = '1' `;
     if (query !== '') {
-      sqlQuery += ` and (customers.name LIKE ${`'%${query}%'`} 
-        OR customers.email LIKE ${`'%${query}%'`} 
-        OR invoices.amount LIKE ${`'%${query}%'`} 
-        OR invoices.date LIKE ${`'%${query}%'`} 
-        OR invoices.status LIKE ${`'%${query}%'`})`
+      sqlQuery += ` and (c.name LIKE ${`'%${query}%'`} 
+        OR c.email LIKE ${`'%${query}%'`} 
+         OR invoices.invoice_number LIKE ${`'%${query}%'`} 
+        OR invoices.invoice_total_amount LIKE ${`'%${query}%'`} 
+        OR invoices.invoice_date LIKE ${`'%${query}%'`} 
+        OR invoices.invoice_status LIKE ${`'%${query}%'`})`
     }
     const count = await executeQuery(sqlQuery, []);
     const fetchedData = JSON.stringify(count);
@@ -300,7 +358,7 @@ export async function fetchLeadsPages(query: string) {
     let sqlQuery = `SELECT COUNT(*) as count
     FROM crm_leads leads
     join crm_customers cc on cc.id = leads.customer_id 
-     where true `;
+     where leads.is_active = '1' `;
     if (query !== '') {
       sqlQuery += ` and cl.title like ${`'%${query}%'`}
      or cl.source like ${`'%${query}%'`}
@@ -310,7 +368,7 @@ export async function fetchLeadsPages(query: string) {
      or cl.expected_close_date like ${`'%${query}%'`}
      or cc.name like ${`'%${query}%'`}`
     }
-    const count= await executeQuery(sqlQuery, []);
+    const count = await executeQuery(sqlQuery, []);
     const fetchedData = JSON.stringify(count);
     const resData = JSON.parse(fetchedData);
 
@@ -328,8 +386,8 @@ export async function fetchPaymentsPageCount(query: string) {
     let sqlQuery = `SELECT COUNT(*) as count
     FROM crm_payments p
     join crm_invoices ci on ci.id = p.invoice_id 
-    join crm_payment_modes cpm on cpm.id = p.payment_mode_id
-     where true `;
+    join crm_payment_modes cpm on cpm.id = p.payment_mode_id and cpm.is_active = '1'
+     where ci.is_active = '1' `;
     if (query !== '') {
       sqlQuery += ` and p.reference_number like ${`'%${query}%'`}
      or p.amount like ${`'%${query}%'`}
@@ -337,7 +395,7 @@ export async function fetchPaymentsPageCount(query: string) {
      or ci.invoice_number like ${`'%${query}%'`}
      or p.payment_date like ${`'%${query}%'`} `
     }
-    const count= await executeQuery(sqlQuery, []);
+    const count = await executeQuery(sqlQuery, []);
     const fetchedData = JSON.stringify(count);
     const resData = JSON.parse(fetchedData);
 
@@ -352,7 +410,7 @@ export async function fetchPaymentsPageCount(query: string) {
 export async function fetchProductsPageCount(query: string) {
   try {
     let sqlQuery = `select 
-count(*) as count
+count(DISTINCT p.id) as count
 from packages p
 join package_type_mappings ptm on ptm.package_id = p.id 
 join package_types pt on pt.id = ptm.package_type_id 
@@ -367,8 +425,8 @@ where p.status ='ACTIVE' `;
      or pt2.theme_type like ${`'%${query}%'`}
      or pr.adult_rate like ${`'%${query}%'`} `
     }
-    sqlQuery += ' GROUP by p.id;'
-    const count= await executeQuery(sqlQuery, []);
+
+    const count = await executeQuery(sqlQuery, []);
     const fetchedData = JSON.stringify(count);
     const resData = JSON.parse(fetchedData);
 
@@ -393,9 +451,9 @@ export async function fetchFilteredPayments(
     p.amount,
     p.payment_date
     FROM crm_payments p
-    join crm_invoices ci on ci.id = p.invoice_id 
-    join crm_payment_modes cpm on cpm.id = p.payment_mode_id
-     where true `;
+    join crm_invoices ci on ci.id = p.invoice_id and ci.is_active = '1'
+    join crm_payment_modes cpm on cpm.id = p.payment_mode_id and cpm.is_active = '1'
+     where p.is_active = '1' `;
     if (query !== '') {
       sqlQuery += ` and p.reference_number like ${`'%${query}%'`}
      or p.amount like ${`'%${query}%'`}
@@ -419,14 +477,13 @@ export async function fetchFilteredPayments(
 export async function fetchCustomersPages(query: string) {
   try {
     let sqlQuery = `SELECT COUNT(*) as count
-    FROM crm_customers
-    WHERE true `;
+    FROM crm_customers c
+    WHERE is_active = '1' `;
     if (query !== '') {
-      sqlQuery += ` and (leads.lead_type LIKE ${`'%${query}%'`} 
-        OR leads.customer_name LIKE ${`'%${query}%'`} 
-        OR leads.customer_email LIKE ${`'%${query}%'`} 
-        OR leads.customer_phone_number LIKE ${`'%${query}%'`} 
-        OR leads.amount LIKE ${`'%${query}%'`})`
+      sqlQuery += ` and (c.name LIKE ${`'%${query}%'`} 
+        OR type LIKE ${`'%${query}%'`} 
+        OR email ${`'%${query}%'`} 
+        OR contact_number LIKE ${`'%${query}%'`} )`
     }
     const count = await executeQuery(sqlQuery, []);
     const fetchedData = JSON.stringify(count);
@@ -668,13 +725,13 @@ export async function fetchTaxes() {
   }
 }
 
-export async function fetchPaymentsByInvoiceId(id:string) {
+export async function fetchPaymentsByInvoiceId(id: string) {
   try {
     const data = await executeQuery(`
      select  cp.id, cpm.name as payment_mode ,cp.reference_number , cp.amount 
      from crm_payments cp
      join crm_payment_modes cpm on cpm.id = cp.payment_mode_id
-     where invoice_id =  ${id};`, []);
+     where  cpm.is_active = '1' and  invoice_id =  ${id};`, []);
 
     const fetchedData = JSON.stringify(data);
     const resData: PaymentsField[] = JSON.parse(fetchedData);
@@ -727,7 +784,7 @@ export async function fetchInvoiceItems(invoiceId: string) {
                                       p.package_name 
                                     from crm_invoice_product_mapping cipm 
                                     join packages p on p.id = cipm.product_id
-                                    where invoice_id = ${invoiceId} ;`, [])
+                                    where cipm.is_active = '1' and  invoice_id = ${invoiceId} ;`, [])
 
     const fetchedData = JSON.stringify(data);
     const resData: InvoiceItemForm[] = JSON.parse(fetchedData);
@@ -751,7 +808,7 @@ export async function fetchQuotesItems(quoteId: string) {
                                       p.package_name 
                                     from crm_quote_product_mapping cipm 
                                     join packages p on p.id = cipm.product_id
-                                    where quote_id = ${quoteId} ;`, [])
+                                    where cipm.is_active = '1' and quote_id = ${quoteId} ;`, [])
 
     const fetchedData = JSON.stringify(data);
     const resData: QuoteItemForm[] = JSON.parse(fetchedData);
@@ -759,5 +816,21 @@ export async function fetchQuotesItems(quoteId: string) {
   } catch (err) {
     console.error('Database Error:', err);
     throw new Error('Failed to fetch quote items.');
+  }
+}
+
+
+export async function fetchSideBarData(userId: string) {
+  try {
+    const data = await executeQuery(`select cs.id, cs.name, cs.href from crm_user_sidebar_mappings cusm
+                                      join crm_sidebars cs on cs.id = cusm.sidebar_id and cs.status = '1'
+                                      where cusm.status = '1' and cusm.user_id = ${userId} ;`, [])
+
+    const fetchedData = JSON.stringify(data);
+    const resData: SidebarData[] = JSON.parse(fetchedData);
+    return resData;
+  } catch (err) {
+    console.error('Database Error:', err);
+    throw new Error('Failed to fetch sidebar data.');
   }
 }

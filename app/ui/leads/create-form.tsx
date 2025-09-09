@@ -1,3 +1,5 @@
+'use client'
+
 import { CustomerField } from '@/app/lib/definitions';
 import Link from 'next/link';
 import {
@@ -36,6 +38,11 @@ export default function Form({ customers }: { customers: CustomerField[] }) {
                 type="text"
                 placeholder="Enter Lead Title"
                 className="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
+                required
+                onInvalid={(event) =>
+                  event.currentTarget.setCustomValidity('Please Enter Lead Title.')
+                }
+                onInput={(event) => event.currentTarget.setCustomValidity('')}
               />
             </div>
           </div>
@@ -54,6 +61,11 @@ export default function Form({ customers }: { customers: CustomerField[] }) {
                 type="text"
                 placeholder="Enter Lead Description"
                 className="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
+                required
+                onInvalid={(event) =>
+                  event.currentTarget.setCustomValidity('Please Enter Lead Description.')
+                }
+                onInput={(event) => event.currentTarget.setCustomValidity('')}
               />
             </div>
           </div>
@@ -73,6 +85,7 @@ export default function Form({ customers }: { customers: CustomerField[] }) {
               name="customerId"
               className="peer block w-full cursor-pointer rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
               defaultValue=""
+              required
             >
               <option value="" disabled>
                 Select a customer
@@ -83,7 +96,7 @@ export default function Form({ customers }: { customers: CustomerField[] }) {
                 </option>
               ))}
             </select>
-            <UserCircleIcon className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500" href=''/>
+            <UserCircleIcon className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500"/>
             <CreateCustomer/>
           </div>
           
@@ -104,6 +117,7 @@ export default function Form({ customers }: { customers: CustomerField[] }) {
                   type="radio"
                   value="web"
                   className="h-4 w-4 cursor-pointer border-gray-300 bg-gray-100 text-gray-600 focus:ring-2"
+                  required
                 />
                 <label
                   htmlFor="web"
@@ -161,6 +175,7 @@ export default function Form({ customers }: { customers: CustomerField[] }) {
                   type="radio"
                   value="b2b"
                   className="h-4 w-4 cursor-pointer border-gray-300 bg-gray-100 text-gray-600 focus:ring-2"
+                  required
                 />
                 <label
                   htmlFor="leadType"
@@ -197,7 +212,7 @@ export default function Form({ customers }: { customers: CustomerField[] }) {
           </label>
           <div className="relative mt-2 rounded-md">
             <div className="relative">
-              <DatePicker style={{ width: '100%' }} format={'DD-MM-YYYY'} name='expectedCloseDate' />
+              <DatePicker style={{ width: '100%' }} format={'YYYY-MM-DD'} name='expectedCloseDate' required/>
             </div>
           </div>
         </div>
@@ -241,6 +256,11 @@ export default function Form({ customers }: { customers: CustomerField[] }) {
                 type="number"
                 placeholder="Lead Value"
                 className="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
+                required
+                onInvalid={(event) =>
+                  event.currentTarget.setCustomValidity('Please Enter Lead Amount.')
+                }
+                onInput={(event) => event.currentTarget.setCustomValidity('')}
               />
 
               <CurrencyRupeeIcon className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900" />
@@ -263,6 +283,7 @@ export default function Form({ customers }: { customers: CustomerField[] }) {
                   type="radio"
                   value="draft"
                   className="h-4 w-4 cursor-pointer border-gray-300 bg-gray-100 text-gray-600 focus:ring-2"
+                  required
                 />
                 <label
                   htmlFor="leadStatus"
@@ -518,7 +539,7 @@ export default function Form({ customers }: { customers: CustomerField[] }) {
           </label>
           <div className="relative mt-2 rounded-md">
             <div className="relative">
-              <DatePicker style={{ width: '100%' }} format={'DD-MM-YYYY'} name='expectedCloseDate' />
+              <DatePicker style={{ width: '100%' }} format={'YYYY-MM-DD'} name='expectedCloseDate' />
             </div>
           </div>
         </div>

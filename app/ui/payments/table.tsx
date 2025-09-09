@@ -1,5 +1,6 @@
 import { fetchFilteredCustomers, fetchFilteredPayments } from '@/app/lib/data';
 import { UpdateLead } from './buttons';
+import { font } from '../fonts';
 
 export default async function PaymentsTable({
   query,
@@ -11,7 +12,7 @@ export default async function PaymentsTable({
   const payments = await fetchFilteredPayments(query, currentPage);
 
   return (
-    <div className="mt-6 flow-root">
+    <div className={`${font.className} mt-6 flow-root`}>
       <div className="inline-block min-w-full align-middle">
         <div className="rounded-lg bg-gray-50 p-2 md:pt-0">
           <div className="md:hidden">
@@ -31,10 +32,10 @@ export default async function PaymentsTable({
                 </div>
                 <div className="flex w-full items-center justify-between pt-4">
                   <div>
-                    <p className="text-xl font-medium">
+                    <p className="text-md font-medium">
                       {"Amount : " + payment.amount}
                     </p>
-                    <p className="text-xl font-medium">
+                    <p className="text-md font-medium">
                       {'Ref Num : '}{payment.reference_number}
                     </p>
                     <p className="flex justify-end gap-2">
@@ -50,24 +51,24 @@ export default async function PaymentsTable({
             ))}
           </div>
           <table className="hidden min-w-full text-gray-900 md:table">
-            <thead className="rounded-lg text-left text-sm font-normal">
+            <thead className="rounded-lg text-left text-sm font-medium">
               <tr>
-                <th scope="col" className="px-4 py-5 font-medium sm:pl-6">
+                <th scope="col" className="px-4 py-5 sm:pl-6">
                   Payment Id
                 </th>
-                <th scope="col" className="px-3 py-5 font-medium">
+                <th scope="col" className="px-3 py-5 ">
                   Invoice Number
                 </th>
-                <th scope="col" className="px-3 py-5 font-medium">
+                <th scope="col" className="px-3 py-5 ">
                   Payment Mode
                 </th>
-                <th scope="col" className="px-3 py-5 font-medium">
+                <th scope="col" className="px-3 py-5 ">
                   Reference Number
                 </th>
-                <th scope="col" className="px-3 py-5 font-medium">
+                <th scope="col" className="px-3 py-5 ">
                   Amount
                 </th>
-                <th scope="col" className="px-3 py-5 font-medium">
+                <th scope="col" className="px-3 py-5 ">
                   Payment Date
                 </th>
               </tr>

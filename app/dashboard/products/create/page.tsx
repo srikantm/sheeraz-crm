@@ -1,6 +1,5 @@
-import Form from '@/app/ui/products/create-form';
+import Form from '@/app/ui/products/package-form/UpdatePackage';
 import Breadcrumbs from '@/app/ui/products/breadcrumbs';
-import { fetchCustomers, fetchCurrencies, fetchTaxes, fetchPackages, fetchLeads, fetchPackagesWithRates } from '@/app/lib/data';
 import { Metadata } from 'next';
  
 export const metadata: Metadata = {
@@ -8,7 +7,7 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
- 
+  
   return (
     <main>
       <Breadcrumbs
@@ -21,7 +20,7 @@ export default async function Page() {
           },
         ]}
       />
-      <Form/>
+      <Form packageId={null}/>
     </main>
   );
 }

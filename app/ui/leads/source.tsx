@@ -7,7 +7,7 @@ import {ArrowDownCircleIcon,
   return (
     <span
       className={clsx(
-        'inline-flex items-center rounded-full px-3 py-1.5 text-xs',
+        'inline-flex items-center rounded-full px-3  text-xs',
         {
           'bg-white text-yellow-600': source === 'direct',
           'bg-white text-purple-600': source === 'phone',

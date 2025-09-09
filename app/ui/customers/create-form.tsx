@@ -1,25 +1,42 @@
+"use client"
+
 import Link from 'next/link';
 import {
-  CurrencyRupeeIcon,
-  ArrowDownCircleIcon,
-  GlobeAltIcon,
-  PhoneIcon,
-  UserCircleIcon,
   UserGroupIcon,
-  UserIcon,ClipboardDocumentListIcon, ClipboardDocumentCheckIcon, HandThumbUpIcon, ClipboardDocumentIcon, HandThumbDownIcon,
-  ArchiveBoxXMarkIcon
-} from '@heroicons/react/24/outline';
+  UserIcon
+  } from '@heroicons/react/24/outline';
 import { Button } from '@/app/ui/button';
 import { createCustomer } from '@/app/lib/actions';
-import { DatePicker } from "@nextui-org/date-picker";
 
 
 export default function Form() {
+
+  // const handleInvalid = (event: React.FormEvent<HTMLInputElement>) => {
+  //   const input = event.currentTarget;
+  //   const value = input.value;
+  //   const regex = /^[6-9]\d{9}$/; // Use the appropriate regex
+  //   if (regex.test(value)) {
+  //       alert("matched");
+  //   }else{
+  //       alert("not matched");
+  //   }
+  //   // Check if the field is empty
+  //   if (input.validity.valueMissing) {
+  //     input.setCustomValidity('Please enter your phone number.');
+  //   }
+  //   // Custom regex pattern to check for valid phone number
+  //   else if (regex.test(value)) {
+  //     input.setCustomValidity(
+  //       'Please enter a valid phone number (e.g., +1234567890).'
+  //     );
+  //   } else {
+  //     input.setCustomValidity(''); // Clear custom validity message
+  //   }
+  // };
+  
   return (
     <form action={createCustomer}>
       <div className="rounded-md bg-gray-50 p-4 md:p-6">
-
-
         {/* Name */}
         <div className="mb-4">
           <label htmlFor="customerName" className="mb-2 block text-sm font-medium">
@@ -33,6 +50,11 @@ export default function Form() {
                 type="text"
                 placeholder="Enter Name"
                 className="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
+                required
+                onInvalid={(event) =>
+                  event.currentTarget.setCustomValidity('Please enter customer name.')
+                }
+                onInput={(event) => event.currentTarget.setCustomValidity('')}
               />
             </div>
           </div>
@@ -67,6 +89,7 @@ export default function Form() {
                   type="radio"
                   value="b2c"
                   className="h-4 w-4 cursor-pointer border-gray-300 bg-gray-100 text-gray-600 focus:ring-2"
+                  required
                 />
                 <label
                   htmlFor="customerType"
@@ -90,9 +113,14 @@ export default function Form() {
               <input
                 id="customerEmail"
                 name="customerEmail"
-                type="text"
+                type="email"
                 placeholder="Enter Email"
                 className="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
+                required
+                onInvalid={(event) =>
+                  event.currentTarget.setCustomValidity('Please enter valid email-id.')
+                }
+                onInput={(event) => event.currentTarget.setCustomValidity('')}
               />
             </div>
           </div>
@@ -108,9 +136,10 @@ export default function Form() {
               <input
                 id="customerNumber"
                 name="customerNumber"
-                type="text"
-                placeholder="Enter Contact Number"
+                type='number'
+                placeholder="9999999999"
                 className="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
+                required
               />
             </div>
           </div>

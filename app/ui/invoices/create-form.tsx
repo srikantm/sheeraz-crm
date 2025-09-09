@@ -9,7 +9,7 @@ import {
   UserCircleIcon,
 } from '@heroicons/react/24/outline';
 import { Button } from '@/app/ui/button';
-import { createInvoice, createInvoiceForm } from '@/app/lib/actions';
+import { createInvoiceForm } from '@/app/lib/actions';
 import { Col, Divider, Row, Form as Frm, Input, InputNumber, Button as Btn } from 'antd';
 import { useEffect, useState } from 'react';
 import { DatePicker } from 'antd';
@@ -133,7 +133,7 @@ export default function Form({ customers, currencies, taxes, packages, leads }: 
   }
 
   const handleDateChange = (date: Dayjs, name: string) => {
-    const formatedDated = date.format('DD-MM-YYYY');
+    const formatedDated = date.format('YYYY-MM-DD');
     if (name === 'invoiceDate') {
       setFormData((prevData) => ({ ...prevData, invoiceDate: formatedDated }));
       return;
@@ -327,7 +327,7 @@ export default function Form({ customers, currencies, taxes, packages, leads }: 
               Date
             </label>
             <div className="relative">
-              <DatePicker style={{ width: '100%' }} format={'DD-MM-YYYY'} onChange={(e) => handleDateChange(e, 'invoiceDate')} />
+              <DatePicker style={{ width: '100%' }} format={'YYYY-MM-DD'} onChange={(e) => handleDateChange(e, 'invoiceDate')} />
             </div>
           </div>
           <div className="p-3 mb-4 basis-1/4">
@@ -335,7 +335,7 @@ export default function Form({ customers, currencies, taxes, packages, leads }: 
               Expiry Date
             </label>
 
-            <DatePicker style={{ width: '100%' }} format={'DD-MM-YYYY'} onChange={(e) => handleDateChange(e, 'invoiceExpiryDate')} />
+            <DatePicker style={{ width: '100%' }} format={'YYYY-MM-DD'} onChange={(e) => handleDateChange(e, 'invoiceExpiryDate')} />
 
           </div>
           <div className="p-3 mb-4 basis-1/4">

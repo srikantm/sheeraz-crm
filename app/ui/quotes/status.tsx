@@ -5,10 +5,14 @@ export default function QuoteStatus({ status }: { status: string }) {
   return (
     <span
       className={clsx(
-        'inline-flex items-center rounded-full px-2 py-1 text-xs',
+        'inline-flex items-center rounded-md px-2 py-1 text-xs',
         {
-          'bg-gray-100 text-gray-500': status === 'pending',
-          'bg-green-500 text-white': status === 'paid',
+          'bg-green-100 text-gray-800': status === 'pending',
+          'bg-green-500 text-gray-800': status === 'negotiation',
+          'bg-green-700 text-white': status === 'finalized',
+          'bg-blue-100 text-gray-800': status === 'pending',
+          'bg-green-900 text-white': status === 'invoiced',
+          'bg-green-300 text-gray-800': status === 'sent',
         },
       )}
     >

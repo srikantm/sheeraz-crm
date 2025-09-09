@@ -9,22 +9,25 @@ import {
   UserCircleIcon,
 } from '@heroicons/react/24/outline';
 import { Button } from '@/app/ui/button';
-import { createInvoice, createInvoiceForm, createQuoteForm } from '@/app/lib/actions';
+import { createQuoteForm } from '@/app/lib/actions';
 import { Col, Divider, Row, Form as Frm, Input, InputNumber, Button as Btn } from 'antd';
 import { useEffect, useState } from 'react';
 import { DatePicker } from 'antd';
 import { Dayjs } from "dayjs";
+import { font } from '../fonts';
 // import { fetchPackageRates } from '@/app/lib/data';
 
 
 
-export default function Form({ customers, currencies, taxes, packages, leads }: { customers: CustomerField[],
-   currencies: CurriencyField[], taxes: TaxField[], packages: PackageField[], leads:LeadForm[] }) {
+export default function Form({ customers, currencies, taxes, packages, leads }: {
+  customers: CustomerField[],
+  currencies: CurriencyField[], taxes: TaxField[], packages: PackageField[], leads: LeadForm[]
+}) {
 
   const [invoiceItems, setInvoiceItems] = useState<InvoiceItem[]>([{
-    id:"",
-    productId:"",
-    productName:"",
+    id: "",
+    productId: "",
+    productName: "",
     itemName: "",
     description: "",
     quantity: 0,
@@ -33,13 +36,13 @@ export default function Form({ customers, currencies, taxes, packages, leads }: 
   }]);
 
   const addInvoiceItem = () => {
-    setInvoiceItems([...invoiceItems, { id:"",productId:"",productName:"",itemName: '', description: '', quantity: 0, itemPrice: 0, itemTotalAmount: 0 }]);
+    setInvoiceItems([...invoiceItems, { id: "", productId: "", productName: "", itemName: '', description: '', quantity: 0, itemPrice: 0, itemTotalAmount: 0 }]);
   }
 
   const [formData, setFormData] = useState<CreateInvoiceForm>({
-    invoiceId:"",
+    invoiceId: "",
     customerId: "",
-    leadId:"",
+    leadId: "",
     invoiceNumber: `QT${(new Date).valueOf().toString()}`,
     currencyId: "",
     currencySymbol: "",
@@ -66,12 +69,12 @@ export default function Form({ customers, currencies, taxes, packages, leads }: 
 
     if (name == 'leadId') {
       let customerId = '';
-      leads.map((data, i)=>{
-        if(data.lead_id == value){
+      leads.map((data, i) => {
+        if (data.lead_id == value) {
           customerId = data.customer_id;
         }
       })
-      setFormData((prevData) => ({ ...prevData, leadId: value, customerId:customerId }));
+      setFormData((prevData) => ({ ...prevData, leadId: value, customerId: customerId }));
       return;
     }
 
@@ -109,7 +112,7 @@ export default function Form({ customers, currencies, taxes, packages, leads }: 
       let invoiceTaxAmount = (taxValue / 100) * subTotal;
       let totalInvoiceAmount = subTotal + invoiceTaxAmount;
       setFormData((prevData) => ({
-        ...prevData, invoiceTaxId:value,
+        ...prevData, invoiceTaxId: value,
         invoiceTaxValue: taxValue,
         invoiceSubTotal: subTotal,
         invoiceTaxAmount: invoiceTaxAmount,
@@ -120,9 +123,9 @@ export default function Form({ customers, currencies, taxes, packages, leads }: 
 
   }
 
-  const handleProductChange = (e: React.ChangeEvent<HTMLSelectElement>, index:number) => {
-    const {name, value} = e.target;
-    if(name === 'productId'){
+  const handleProductChange = (e: React.ChangeEvent<HTMLSelectElement>, index: number) => {
+    const { name, value } = e.target;
+    if (name === 'productId') {
       // const packageRates = fetchPackageRates(value); 
       // console.log(packageRates)
       const list = [...invoiceItems];
@@ -133,7 +136,7 @@ export default function Form({ customers, currencies, taxes, packages, leads }: 
   }
 
   const handleDateChange = (date: Dayjs, name: string) => {
-    const formatedDated = date.format('DD-MM-YYYY');
+    const formatedDated = date.format('YYYY-MM-DD');
     if (name === 'invoiceDate') {
       setFormData((prevData) => ({ ...prevData, invoiceDate: formatedDated }));
       return;
@@ -227,6 +230,7 @@ export default function Form({ customers, currencies, taxes, packages, leads }: 
               </select>
               <UserCircleIcon className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500" />
             </div>
+            {formData.leadId === '' && <label htmlFor="error" className={`${font.className} mb-2 block text-xs text-red-500`}>Please Select Lead</label>}
           </div>
           {/* Customer Name */}
           <div className="p-3 mb-5 basis-1/4">
@@ -250,6 +254,8 @@ export default function Form({ customers, currencies, taxes, packages, leads }: 
               </select>
               <UserCircleIcon className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500" />
             </div>
+            {/* {formData.customerId === '' && <label htmlFor="error" className={`${font.className} mb-2 block text-xs text-red-500`}>Please Select Customer</label>} */}
+
           </div>
 
           {/* Invoice Number */}
@@ -292,6 +298,7 @@ export default function Form({ customers, currencies, taxes, packages, leads }: 
               </select>
               <CurrencyRupeeIcon className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500" />
             </div>
+            {formData.currencyId === '' && <label htmlFor="error" className={`${font.className} mb-2 block text-xs text-red-500`}>Please Select Currency</label>}
           </div>
 
           {/* Invoice Status */}
@@ -316,14 +323,15 @@ export default function Form({ customers, currencies, taxes, packages, leads }: 
                 <option key="6" value="invoiced">Invoiced</option>
               </select>
             </div>
+            {formData.invoiceStatus === '' && <label htmlFor="error" className={`${font.className} mb-2 block text-xs text-red-500`}>Please select Status </label>}
           </div>
 
-          
+
 
         </div>
 
         <div className="flex flex-wrap">
-          
+
 
 
           <div className="p-3 mb-4 basis-1/4">
@@ -331,16 +339,18 @@ export default function Form({ customers, currencies, taxes, packages, leads }: 
               Date
             </label>
             <div className="relative">
-              <DatePicker style={{ width: '100%' }} format={'DD-MM-YYYY'} onChange={(e) => handleDateChange(e, 'invoiceDate')} />
+              <DatePicker style={{ width: '100%' }} format={'YYYY-MM-DD'} onChange={(e) => handleDateChange(e, 'invoiceDate')} />
             </div>
+            {formData.invoiceDate === '' && <label htmlFor="error" className={`${font.className} mb-2 block text-xs text-red-500`}>Please select Quote Date </label>}
           </div>
           <div className="p-3 mb-4 basis-1/4">
             <label htmlFor="invoiceExpiryDate" className="mb-2 block text-sm font-medium">
               Expiry Date
             </label>
-
-            <DatePicker style={{ width: '100%' }} format={'DD-MM-YYYY'} onChange={(e) => handleDateChange(e, 'invoiceExpiryDate')} />
-
+            <div className="relative">
+              <DatePicker style={{ width: '100%' }} format={'YYYY-MM-DD'} onChange={(e) => handleDateChange(e, 'invoiceExpiryDate')} />
+            </div>
+            {formData.invoiceExpiryDate === '' && <label htmlFor="error" className={`${font.className} mb-2 block text-xs text-red-500`}>Please select Expiry Date </label>}
           </div>
           <div className="p-3 mb-4 basis-1/2">
             <label htmlFor="note" className="mb-2 block text-sm font-medium">
@@ -409,6 +419,7 @@ export default function Form({ customers, currencies, taxes, packages, leads }: 
                           <option key={pckage.id} value={pckage.id}>{pckage.package_name} </option>
                         ))}
                       </select>
+                      {invoiceItems[i].productId === '' && <label htmlFor="error" className={`${font.className} mb-2 block text-xs text-red-500`}>Please select Product</label>}
                     </div>
                   </div>
                 </Col>
@@ -419,12 +430,13 @@ export default function Form({ customers, currencies, taxes, packages, leads }: 
                         id="itemDescription"
                         name="itemDescription"
                         type="text"
-                        placeholder="Discription"
+                        placeholder="Description"
                         className="peer block w-full rounded-md border border-gray-200 py-2 text-sm outline-2 placeholder:text-gray-500"
                         onChange={(e) => handleInputChange(e, i)}
                         value={invoiceItems[i].description}
                       />
                     </div>
+                    {invoiceItems[i].description === '' && <label htmlFor="error" className={`${font.className} mb-2 block text-xs text-red-500`}>Please select Description</label>}
                   </div>
                 </Col>
                 <Col className="gutter-row" span={3}>
@@ -438,6 +450,7 @@ export default function Form({ customers, currencies, taxes, packages, leads }: 
                         value={invoiceItems[i].quantity}
                       />
                     </div>
+                    {invoiceItems[i].quantity === null || invoiceItems[i].quantity === 0 && <label htmlFor="error" className={`${font.className} mb-2 block text-xs text-red-500`}>Quantity *</label>}
                   </div>
                 </Col>
                 <Col className="gutter-row" span={4}>
@@ -451,6 +464,7 @@ export default function Form({ customers, currencies, taxes, packages, leads }: 
                         value={invoiceItems[i].itemPrice}
                       />
                     </div>
+                    {invoiceItems[i].itemPrice === null || invoiceItems[i].itemPrice === 0 && <label htmlFor="error" className={`${font.className} mb-2 block text-xs text-red-500`}>Price *</label>}
                   </div>
                 </Col>
                 <Col className="gutter-row" span={4}>
@@ -546,6 +560,7 @@ export default function Form({ customers, currencies, taxes, packages, leads }: 
                   <option key={tax.id} value={tax.id}>{tax.name + " - " + tax.value + "%"}</option>
                 ))}
               </select>
+              {formData.invoiceTaxId === '' && <label htmlFor="error" className={`${font.className} mb-2 block text-xs text-red-500`}>Please Select Tax</label>}
             </Col>
             <Col className="gutter-row" span={4}>
               <div className="relative">
@@ -598,7 +613,7 @@ export default function Form({ customers, currencies, taxes, packages, leads }: 
       </div>
       <div className="mt-6 flex justify-end gap-4">
         <Link
-          href="/dashboard/invoices"
+          href="/dashboard/quotes"
           className="flex h-10 items-center rounded-lg bg-gray-100 px-4 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-200"
         >
           Cancel

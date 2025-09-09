@@ -9,7 +9,7 @@ import {
 } from '@heroicons/react/24/outline';
 import Link from 'next/link';
 import { Button } from '@/app/ui/button';
-import { updateInvoice, updateInvoiceForm } from '@/app/lib/actions';
+import { updateInvoiceForm } from '@/app/lib/actions';
 import { useEffect, useState } from 'react';
 import dayjs, { Dayjs } from 'dayjs';
 import { Col, DatePicker, Divider, InputNumber, Row, Button as Btn } from 'antd';
@@ -137,7 +137,7 @@ export default function EditInvoiceForm({ invoice, customers, currencies, taxes,
   }
 
   const handleDateChange = (date: Dayjs, name: string) => {
-    const formatedDated = date.format('DD-MM-YYYY');
+    const formatedDated = date.format('YYYY-MM-DD');
     if (name === 'invoiceDate') {
       setFormData((prevData) => ({ ...prevData, invoiceDate: formatedDated }));
       return;
@@ -324,7 +324,7 @@ export default function EditInvoiceForm({ invoice, customers, currencies, taxes,
                 <option key="1" value="pending">Pending</option>
                 <option key="4" value="partially paid">Partially Paid</option>
                 <option key="6" value="paid">Paid</option>
-                <option key="5" value="rejected">Cancelled</option>
+                <option key="5" value="cancelled">Cancelled</option>
 
               </select>
             </div>
@@ -336,8 +336,8 @@ export default function EditInvoiceForm({ invoice, customers, currencies, taxes,
               Date
             </label>
             <div className="relative">
-              <DatePicker style={{ width: '100%' }} format={'DD-MM-YYYY'} 
-              value={dayjs(formData.invoiceDate, 'DD-MM-YYYY', 'es')}
+              <DatePicker style={{ width: '100%' }} format={'YYYY-MM-DD'} 
+              value={dayjs(formData.invoiceDate, 'YYYY-MM-DD')}
               onChange={(e) => handleDateChange(e, 'invoiceDate')} />
             </div>
           </div>
@@ -346,8 +346,8 @@ export default function EditInvoiceForm({ invoice, customers, currencies, taxes,
               Expiry Date
             </label>
 
-            <DatePicker style={{ width: '100%' }} format={'DD-MM-YYYY'} 
-            value={dayjs(formData.invoiceExpiryDate, 'DD-MM-YYYY', 'es')}
+            <DatePicker style={{ width: '100%' }} format={'YYYY-MM-DD'} 
+            value={dayjs(formData.invoiceExpiryDate, 'YYYY-MM-DD','en')}
             onChange={(e) => handleDateChange(e, 'invoiceExpiryDate')} />
 
           </div>
@@ -413,7 +413,6 @@ export default function EditInvoiceForm({ invoice, customers, currencies, taxes,
                         className="peer block w-full cursor-pointer rounded-md border border-gray-200 text-sm outline-2 placeholder:text-gray-500"
                         value={invoiceItems[i].productId}
                         onChange={(e) => handleProductChange(e, i)}
-                        defaultValue={""}
                       >
                         <option value="" disabled>Select Product</option>
                         {packages.map((pckage) => (

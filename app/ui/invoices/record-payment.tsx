@@ -13,7 +13,7 @@ import { updateInvoicePayment } from '@/app/lib/actions';
 import { useEffect, useState } from 'react';
 import dayjs, { Dayjs } from 'dayjs';
 import { Col, DatePicker, Divider, InputNumber, Row, Button as Btn } from 'antd';
-import { lusitana } from '../fonts';
+import { font } from '../fonts';
 
 const iconMap = {
   invoice_total_amount: BanknotesIcon,
@@ -41,7 +41,6 @@ export default function EditInvoiceForm({ invoice, payments, paymentModes }:
 
   const [error, setError] = useState('');
 
-  console.log("recordPayment", recordPayment);
   const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const { name, value } = e.target;
     if (name === 'paymentModeId') {
@@ -61,7 +60,6 @@ export default function EditInvoiceForm({ invoice, payments, paymentModes }:
       if (Number(totalAmountPaid) === Number(invoice.invoice_total_amount)) {
         invoiceStatus = 'paid';
       } else {
-        console.log("inside partially paid");
         invoiceStatus = 'partially paid';
       }
       setRecordPayment((prevData) => ({ ...prevData, amount: Number(value), invoice_status: invoiceStatus, total_amount_paid: totalAmountPaid }));
@@ -72,7 +70,7 @@ export default function EditInvoiceForm({ invoice, payments, paymentModes }:
   }
 
   const handleDateChange = (paymentDate: Dayjs) => {
-    const formatedDated = paymentDate.format('DD-MM-YYYY');
+    const formatedDated = paymentDate.format('YYYY-MM-DD');
     setRecordPayment((prevData) => ({ ...prevData, payment_date: formatedDated }));
   }
 
@@ -165,7 +163,7 @@ export default function EditInvoiceForm({ invoice, payments, paymentModes }:
                   Payment Date
                 </label>
                 <div className="relative">
-                  <DatePicker className='h-10' style={{ width: '100%' }} format={'DD-MM-YYYY'} name="paymentDate" onChange={(e) => handleDateChange(e)} />
+                  <DatePicker className='h-10' style={{ width: '100%' }} format={'YYYY-MM-DD'} name="paymentDate" onChange={(e) => handleDateChange(e)} />
                 </div>
               </div>
 
@@ -239,7 +237,7 @@ export default function EditInvoiceForm({ invoice, payments, paymentModes }:
           {payments.map((data, i) => {
             return (
               <>
-                <Row style={{ position: 'relative' }} className='border w-3/4 gap-2'>
+                <Row key={i} style={{ position: 'relative' }} className='border w-3/4 gap-2'>
                   <Col className="p-3 w-1/4" span={4}>
                     <p>{data.id}</p>
                   </Col>
@@ -281,7 +279,7 @@ export function Card({
         <h4 className="ml-2 text-sm font-medium">{title}</h4>
       </div>
       <p
-        className={`${lusitana.className}
+        className={`${font.className}
           truncate rounded-xl bg-white pt-2 text-center w-44 text-md`}
       >
         {value}

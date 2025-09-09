@@ -1,7 +1,7 @@
 import { ArrowPathIcon } from '@heroicons/react/24/outline';
 import clsx from 'clsx';
 import Image from 'next/image';
-import { lusitana } from '@/app/ui/fonts';
+import { font } from '@/app/ui/fonts';
 import { LatestInvoice } from '@/app/lib/definitions';
 import { fetchLatestInvoices } from '@/app/lib/data';
 import { formatCurrency } from '@/app/lib/utils';
@@ -13,7 +13,7 @@ export default async function LatestInvoices() {
 
   return (
     <div className="flex w-full flex-col md:col-span-4">
-      <h2 className={`${lusitana.className} mb-4 text-lg text-blue-500 md:text-lg`}>
+      <h2 className={`${font.className} mb-4 text-md text-blue-600 md:text-md`}>
         Last 5 Invoices
       </h2>
       <div className="flex grow flex-col justify-between rounded-xl bg-gray-50 p-4">
@@ -33,16 +33,16 @@ export default async function LatestInvoices() {
               >
                 <div className="flex items-center">
                   <div className="min-w-0">
-                    <p className={`${lusitana.className} truncate text-xs font-normal md:text-base`}>
+                    <p className={`${font.className} truncate text-sm`}>
                       {invoice.name}
                     </p>
-                    <p className={`${lusitana.className} hidden text-xs text-blue-500 sm:block`}>
+                    <p className={`${font.className} hidden text-sm text-blue-500 sm:block`}>
                       {invoice.invoice_number}
                     </p>
                   </div>
                 </div>
                 <p
-                  className={`${lusitana.className} truncate text-sm font-normal md:text-base`}
+                  className={`${font.className} truncate text-sm `}
                 >
                   {formatCurrency(invoice.invoice_total_amount)}
                 </p>

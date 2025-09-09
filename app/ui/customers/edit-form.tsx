@@ -1,3 +1,5 @@
+'use client'
+
 import { CustomerField, CustomersTable } from '@/app/lib/definitions';
 import Link from 'next/link';
 import {
@@ -6,9 +8,11 @@ import {
 } from '@heroicons/react/24/outline';
 import { Button } from '@/app/ui/button';
 import { updateCustomer } from '@/app/lib/actions';
+import { useState } from 'react';
 
 
 export default function Form({customer} : {customer:CustomersTable}) {
+  
   const updateCustomerWithId = updateCustomer.bind(null, customer.id);
   return (
     <form action={updateCustomerWithId}>
@@ -28,7 +32,12 @@ export default function Form({customer} : {customer:CustomersTable}) {
                 type="text"
                 placeholder="Enter Name"
                 className="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
-                value={customer.name}
+                defaultValue={customer.name}
+                required
+                onInvalid={(event) =>
+                  event.currentTarget.setCustomValidity('Please enter customer name.')
+                }
+                onInput={(event) => event.currentTarget.setCustomValidity('')}
               />
             </div>
           </div>
@@ -46,9 +55,10 @@ export default function Form({customer} : {customer:CustomersTable}) {
                   id="customerType"
                   name="customerType"
                   type="radio"
-                  value="b2b"
                   className="h-4 w-4 cursor-pointer border-gray-300 bg-gray-100 text-gray-600 focus:ring-2"
-                  checked={customer.type === 'b2b'}
+                  defaultChecked={customer.type === 'b2b'}
+                  defaultValue={'b2b'}
+                  required
                 />
                 <label
                   htmlFor="customerType"
@@ -62,9 +72,9 @@ export default function Form({customer} : {customer:CustomersTable}) {
                   id="customerType"
                   name="customerType"
                   type="radio"
-                  value="b2c"
+                  defaultChecked={customer.type === 'b2c'}
+                  defaultValue={'b2c'}
                   className="h-4 w-4 cursor-pointer border-gray-300 bg-gray-100 text-gray-600 focus:ring-2"
-                  checked={customer.type === 'b2c'}
                 />
                 <label
                   htmlFor="customerType"
@@ -88,10 +98,15 @@ export default function Form({customer} : {customer:CustomersTable}) {
               <input
                 id="customerEmail"
                 name="customerEmail"
-                type="text"
+                type="email"
                 placeholder="Enter Email"
                 className="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
-                value={customer.email}
+                defaultValue={customer.email}
+                required
+                onInvalid={(event) =>
+                  event.currentTarget.setCustomValidity('Please enter valid email.')
+                }
+                onInput={(event) => event.currentTarget.setCustomValidity('')}
               />
             </div>
           </div>
@@ -107,10 +122,11 @@ export default function Form({customer} : {customer:CustomersTable}) {
               <input
                 id="customerNumber"
                 name="customerNumber"
-                type="text"
+                type="number"
                 placeholder="Enter Contact Number"
                 className="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
-                value={customer.contact_number}
+                defaultValue={customer.contact_number}
+                required
               />
             </div>
           </div>

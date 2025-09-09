@@ -10,7 +10,7 @@ export default function LeadStatus({ status }: { status: string }) {
   return (
     <span
       className={clsx(
-        'inline-flex items-center rounded-full px-3 py-1.5 text-xs',
+        'inline-flex items-center rounded-md px-3 text-xs',
         {
           'bg-yellow-200 text-yellow-700': status === 'draft',
           'bg-blue-200 text-blue-600': status === 'new',

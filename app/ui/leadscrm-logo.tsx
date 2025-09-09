@@ -1,13 +1,13 @@
-import { BoltIcon, GlobeAltIcon } from '@heroicons/react/24/outline';
-import { lusitana } from '@/app/ui/fonts';
+import { BoltIcon, CpuChipIcon, GlobeAltIcon } from '@heroicons/react/24/outline';
+import { font } from '@/app/ui/fonts';
 
 export default function LeadsCRMLogo() {
   return (
     <div
-      className={`${lusitana.className} flex flex-row p-3 justify-center leading-none  text-white`}
+      className={`${font.className} flex flex-row p-3 justify-center text-white leading-none`}
     >
-      <BoltIcon className="h-8 w-8" />
-      <p className='text-xl'>LEADS CRM</p>
+      <CpuChipIcon className="h-10 w-10" />
+      <p className='text-2xl font-bold pt-1'>EngageCore</p>
     </div>
   );
 }

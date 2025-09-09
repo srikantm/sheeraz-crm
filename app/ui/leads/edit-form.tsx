@@ -43,7 +43,12 @@ export default function EditLeadForm({
                 type="text"
                 placeholder="Enter Lead Title"
                 className="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
-                value={lead.title}
+                defaultValue={lead.title}
+                required
+                onInvalid={(event) =>
+                  event.currentTarget.setCustomValidity('Please Enter Lead Title.')
+                }
+                onInput={(event) => event.currentTarget.setCustomValidity('')}
               />
             </div>
           </div>
@@ -62,7 +67,12 @@ export default function EditLeadForm({
                 type="text"
                 placeholder="Enter Lead Description"
                 className="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
-                value={lead.description}
+                defaultValue={lead.description}
+                required
+                onInvalid={(event) =>
+                  event.currentTarget.setCustomValidity('Please Enter Lead Description.')
+                }
+                onInput={(event) => event.currentTarget.setCustomValidity('')}
               />
             </div>
           </div>
@@ -79,8 +89,8 @@ export default function EditLeadForm({
               id="customerId"
               name="customerId"
               className="peer block w-full cursor-pointer rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
-              defaultValue=""
-              value={lead.customer_id}
+              defaultValue={lead.customer_id}
+              required
             >
               <option value="" disabled>
                 Select a customer
@@ -108,9 +118,10 @@ export default function EditLeadForm({
                   id="source"
                   name="source"
                   type="radio"
-                  value="web"
-                  checked={lead.source === 'web'}
+                  defaultValue="web"
+                  defaultChecked={lead.source === 'web'}
                   className="h-4 w-4 cursor-pointer border-gray-300 bg-gray-100 text-gray-600 focus:ring-2"
+                  required
                 />
                 <label
                   htmlFor="web"
@@ -124,8 +135,8 @@ export default function EditLeadForm({
                   id="source"
                   name="source"
                   type="radio"
-                  value="phone"
-                  checked={lead.source === 'phone'}
+                  defaultValue="phone"
+                  defaultChecked={lead.source === 'phone'}
                   className="h-4 w-4 cursor-pointer border-gray-300 bg-gray-100 text-gray-600 focus:ring-2"
                 />
                 <label
@@ -140,8 +151,8 @@ export default function EditLeadForm({
                   id="source"
                   name="source"
                   type="radio"
-                  value="direct"
-                  checked={lead.source === 'direct'}
+                  defaultValue="direct"
+                  defaultChecked={lead.source === 'direct'}
                   className="h-4 w-4 cursor-pointer border-gray-300 bg-gray-100 text-gray-600 focus:ring-2"
                 />
                 <label
@@ -167,9 +178,10 @@ export default function EditLeadForm({
                   id="leadType"
                   name="leadType"
                   type="radio"
-                  value="b2b"
-                  checked={lead.lead_type === 'b2b'}
+                  defaultValue="b2b"
+                  defaultChecked={lead.lead_type === 'b2b'}
                   className="h-4 w-4 cursor-pointer border-gray-300 bg-gray-100 text-gray-600 focus:ring-2"
+                  required
                 />
                 <label
                   htmlFor="leadType"
@@ -183,8 +195,8 @@ export default function EditLeadForm({
                   id="leadType"
                   name="leadType"
                   type="radio"
-                  value="b2c"
-                  checked={lead.lead_type === 'b2c'}
+                  defaultValue="b2c"
+                  defaultChecked={lead.lead_type === 'b2c'}
                   className="h-4 w-4 cursor-pointer border-gray-300 bg-gray-100 text-gray-600 focus:ring-2"
                 />
                 <label
@@ -205,14 +217,14 @@ export default function EditLeadForm({
           </label>
           <div className="relative mt-2 rounded-md">
             <div className="flex w-full flex-wrap md:flex-nowrap gap-4">
-              <DatePicker key='expectedCloseDate' value={dayjs(lead.expected_close_date,  'DD-MM-YYYY', 'es')} name='expectedCloseDate' className="max-w-[284px]" />
+              <DatePicker key='expectedCloseDate' defaultValue={dayjs(lead.expected_close_date,  'YYYY-MM-DD')} name='expectedCloseDate' className="max-w-[284px]" required/>
             </div>
           </div>
         </div>
 
 
 
-        {/* Sales Owner */}
+        {/* Sales Owner
         <div className="mb-4">
           <label htmlFor="assignedUser" className="mb-2 block text-sm font-medium">
             Sales Owner
@@ -222,8 +234,7 @@ export default function EditLeadForm({
               id="assignedUser"
               name="assignedUser"
               className="peer block w-full cursor-pointer rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
-              defaultValue=""
-              value={'admin'}
+              defaultValue={'admin'}
             >
               <option value="" disabled>
                 Assign User
@@ -234,7 +245,7 @@ export default function EditLeadForm({
             </select>
             <UserCircleIcon className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500" />
           </div>
-        </div>
+        </div> */}
 
 
         {/* Lead Amount */}
@@ -249,8 +260,13 @@ export default function EditLeadForm({
                 name="leadAmount"
                 type="number"
                 placeholder="Lead Value"
-                value={lead.lead_amount}
+                defaultValue={lead.lead_amount}
                 className="peer block w-full rounded-md border border-gray-200 py-2 pl-10 text-sm outline-2 placeholder:text-gray-500"
+                required
+                onInvalid={(event) =>
+                  event.currentTarget.setCustomValidity('Please Enter Lead Amount.')
+                }
+                onInput={(event) => event.currentTarget.setCustomValidity('')}
               />
 
               <CurrencyRupeeIcon className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900" />
@@ -270,9 +286,10 @@ export default function EditLeadForm({
                   id="leadStatus"
                   name="leadStatus"
                   type="radio"
-                  value="draft"
-                  checked={lead.lead_status === 'draft'}
+                  defaultValue="draft"
+                  defaultChecked={lead.lead_status === 'draft'}
                   className="h-4 w-4 cursor-pointer border-gray-300 bg-gray-100 text-gray-600 focus:ring-2"
+                  required
                 />
                 <label
                   htmlFor="leadStatus"
@@ -286,8 +303,8 @@ export default function EditLeadForm({
                   id="leadStatus"
                   name="leadStatus"
                   type="radio"
-                  value="new"
-                  checked={lead.lead_status === 'new'}
+                  defaultValue="new"
+                  defaultChecked={lead.lead_status === 'new'}
                   className="h-4 w-4 cursor-pointer border-gray-300 bg-gray-100 text-gray-600 focus:ring-2"
                 />
                 <label
@@ -302,8 +319,8 @@ export default function EditLeadForm({
                   id="leadStatus"
                   name="leadStatus"
                   type="radio"
-                  value="negotiation"
-                  checked={lead.lead_status === 'negotiation'}
+                  defaultValue="negotiation"
+                  defaultChecked={lead.lead_status === 'negotiation'}
                   className="h-4 w-4 cursor-pointer border-gray-300 bg-gray-100 text-gray-600 focus:ring-2"
                 />
                 <label
@@ -318,8 +335,8 @@ export default function EditLeadForm({
                   id="leadStatus"
                   name="leadStatus"
                   type="radio"
-                  value="won"
-                  checked={lead.lead_status === 'won'}
+                  defaultValue="won"
+                  defaultChecked={lead.lead_status === 'won'}
                   className="h-4 w-4 cursor-pointer border-gray-300 bg-gray-100 text-gray-600 focus:ring-2"
                 />
                 <label
@@ -334,8 +351,8 @@ export default function EditLeadForm({
                   id="leadStatus"
                   name="leadStatus"
                   type="radio"
-                  value="lost"
-                  checked={lead.lead_status === 'lost'}
+                  defaultValue="lost"
+                  defaultChecked={lead.lead_status === 'lost'}
                   className="h-4 w-4 cursor-pointer border-gray-300 bg-gray-100 text-gray-600 focus:ring-2"
                 />
                 <label
@@ -350,8 +367,8 @@ export default function EditLeadForm({
                   id="leadStatus"
                   name="leadStatus"
                   type="radio"
-                  value="cancelled"
-                  checked={lead.lead_status === 'cancelled'}
+                  defaultValue="cancelled"
+                  defaultChecked={lead.lead_status === 'cancelled'}
                   className="h-4 w-4 cursor-pointer border-gray-300 bg-gray-100 text-gray-600 focus:ring-2"
                 />
                 <label
